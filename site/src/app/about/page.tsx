@@ -106,6 +106,57 @@ export default function Page() {
         </div>
       </section>
 
+      <section className="section" id="projects" tabIndex={-1} aria-labelledby="projects-title">
+        <div className="wrap">
+          <div className="section-head" data-reveal>
+            <h2 className="section-title" id="projects-title">项目</h2>
+            <p className="lead">这些项目我都是和 Codex、Antigravity、Claude 一起做的。</p>
+          </div>
+          <ol className="focus-list project-list" data-reveal>
+            <li>
+              <h3>喜贝博士 AI 视频素材</h3>
+              <div className="project-body">
+                <p>2026 年 8 月起，给公司的青少年洗发水做 AI 信息流素材。先拆抖音参考视频的镜头、台词和节奏，换成自家产品重写脚本；再用人物四视图和场景图锁住角色，交给即创、Google Flow 生成。到 9 月底，归档的复刻素材包有 97 个，人物资产库里有 133 个人物身份。</p>
+                <div className="tag-row" aria-label="项目信息"><span className="tag">公司项目</span><span className="tag">Codex</span><span className="tag">Antigravity</span><span className="tag">Claude</span></div>
+                <a className="inline-link" href="/works/">看已公开的成片</a>
+              </div>
+            </li>
+            <li>
+              <h3>自己写的 AI 视频 Skill</h3>
+              <div className="project-body">
+                <p>把反复做的步骤写成 Agent Skill，Codex 和 Antigravity 共用一份。抖音复刻：从链接下载原片，一直做到能直接提交的视频提示词。四视图：用一张人物照生成灰色棚拍的真人定妆板。资产驱动提示词：分电影感和生活写实两套。即创、Google Flow 提交：用 Ego 浏览器上传素材、填提示词、核对回执。另外还有电商视频两段式拆解，和按我自己文风写脚本的 Skill。</p>
+                <div className="tag-row" aria-label="项目信息"><span className="tag">个人项目</span><span className="tag">Codex</span><span className="tag">Antigravity</span><span className="tag">Ego 浏览器</span></div>
+              </div>
+            </li>
+            <li>
+              <h3>开源小工具</h3>
+              <div className="project-body">
+                <div className="project-repo">
+                  <a className="inline-link" href="https://github.com/zzc01478-cmyk/douyin-video-analysis" rel="noopener">douyin-video-analysis</a>
+                  <p>分析抖音链接和本地短视频的 Skill。模型其实没看到视频时，判为失败并换路，不假装成功。</p>
+                </div>
+                <div className="project-repo">
+                  <a className="inline-link" href="https://github.com/zzc01478-cmyk/boss-application-transaction-skill" rel="noopener">boss-application-transaction-skill</a>
+                  <p>在 BOSS 直聘一次投一个岗位，聊天记录里看到“已送达”才算投出，并同步到飞书表格。</p>
+                </div>
+                <div className="project-repo">
+                  <a className="inline-link" href="https://github.com/zzc01478-cmyk/mouse-debounce-powershell" rel="noopener">mouse-debounce-powershell</a>
+                  <p>Windows 上过滤鼠标误双击的 PowerShell 脚本，不联网，也不记录操作。</p>
+                </div>
+              </div>
+            </li>
+            <li>
+              <h3>这个网站</h3>
+              <div className="project-body">
+                <p>2026 年 7 月开始做，Codex、Antigravity 和 Claude 轮流参与：从求职页改成现在的内容档案，作品页由脚本从制作笔记生成。页脚的工具箱是加了登录保护的内部工具。</p>
+                <div className="tag-row" aria-label="项目信息"><span className="tag">个人项目</span><span className="tag">Codex</span><span className="tag">Antigravity</span><span className="tag">Claude</span></div>
+                <a className="inline-link" href="https://github.com/zzc01478-cmyk/zzc01478-cmyk.github.io" rel="noopener">看源码</a>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="focus-title">
         <div className="wrap">
           <div className="section-head" data-reveal>

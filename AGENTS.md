@@ -23,7 +23,7 @@
 - 作品真源：`content/works/<slug>/note.md` 是每件作品的元数据与制作笔记；`scripts/build_works.py`（只用 Python 标准库，外加本机 ffmpeg）据此生成详情页、作品墙、首页作品区和 sitemap 条目。生成出来的 HTML 要提交；不要手改生成区块，改 `note.md` 后重新运行脚本。
 - 视频与封面：源视频放在 `content/works/<slug>/`，生成的网页用媒体放在 `media/works/<slug>/`，两者都在 `.gitignore` 里，不进 Git（仓库是公开的 GitHub Pages 仓库，也不适合放大文件）。上线时按白名单单独复制到服务器。
 - 公共前端资源：`assets/site-system.css`、`assets/site-motion.js` 与 `assets/materials/`。
-- 新版公开站（Next.js，尚未上线）：`site/` 是所有者 2026-09-25 选定的 React 重写，静态导出到 `site/out/`（`cd site && npm run build`），交互参考 Skiper UI 免费组件并在页脚署名。它直接引用 `assets/site-system.css`，作品数据读 `build_works.py` 写出的 `site/src/data/works.json`。切换上线前，根目录页面仍是线上真源，两边都要保持一致；`site/node_modules`、`site/.next`、`site/out` 不进 Git。新站的浏览器验收：在 `site/out` 起本地服务后用 `SITE_URL` 指向它运行 `tests/browser_contract.cjs`。
+- 线上公开站（Next.js）：`site/` 是所有者 2026-09-25 选定的 React 重写，静态导出到 `site/out/`（`cd site && npm run build`），交互参考 Skiper UI 免费组件并在页脚署名。它直接引用 `assets/site-system.css`，作品数据读 `build_works.py` 写出的 `site/src/data/works.json`。2026-09-25 已切换上线（2026-10-03 实机核验：线上公开页面是 `site/out` 的导出产物），`site/` 是公开页面的线上真源。根目录的同名页面已不在线上，但仍受 `tests/site_contract.sh` 约束，在所有者决定删除前，改公开内容时两边保持一致；`site/node_modules`、`site/.next`、`site/out` 不进 Git。新站的浏览器验收：在 `site/out` 起本地服务后用 `SITE_URL` 指向它运行 `tests/browser_contract.cjs`。
 - 工具入口：`tools/index.html`。工具页可能是受保护服务入口、跳转页或本地原型，不能一概当作公开静态页面。
 - 受保护镜像：`cpa/`、`image-playground/`、`monitor/`、`proxy/`、`tools/image/`、`tools/proxy/`、`tools/sim/` 等目录可能包含本地镜像或运行时资产；先检查 `.gitignore`、现有跟踪状态和对应测试。
 - 设计与运维约束：`docs/superpowers/specs/` 是设计约束，`docs/superpowers/plans/` 是执行记录。历史计划不能替代当前运行时核验。
@@ -53,7 +53,7 @@
 
 ## 6. 前端约束
 
-- 保留 Kami 浅色纸张质感与中文语气。视频、封面和作品墙直接放在纸面上，不加深色「放映框」边框（所有者 2026-09-25 决定，新站 `site/` 已执行；旧的根目录页面在切换前仍保留旧样式）。主导航固定为「首页 / 作品 / 关于」，工具箱入口只在页脚。除非用户明确要求，不做整体品牌重设计。
+- 保留 Kami 浅色纸张质感与中文语气。视频、封面和作品墙直接放在纸面上，不加深色「放映框」边框（所有者 2026-09-25 决定，`site/` 已执行；根目录旧页面仍保留旧样式）。主导航固定为「首页 / 作品 / 关于」，工具箱入口只在页脚。除非用户明确要求，不做整体品牌重设计。
 - 站内视频为 1080p H.264，必须 faststart、`preload="none"` 并带封面；首页不自动加载视频。服务器在新加坡且没有 CDN，国内加载慢，新增媒体时注意文件大小。
 - 页面必须在 320、390、768 和 1440 像素宽度下无横向溢出、无文字或控件重叠、无破图。
 - 使用语义化 HTML，维持合理标题层级、键盘操作、焦点状态、跳转锚点、替代文本和足够的触控尺寸。
@@ -117,6 +117,7 @@ BROWSER_CHANNEL=chrome node tests/browser_contract.cjs
 - 2026-09-13 实机核验显示，Coco 当前加载的是独立文件 `/etc/nginx/sites-enabled/cliproxyapi`，不是 `/etc/nginx/sites-available/cliproxyapi`。每次应先用 `nginx -T` 确认真实加载来源，不能按目录惯例猜测或覆盖未生效副本。
 - 发布前运行本地验收和 `nginx -t`，并检查公开路由为 `200`、受保护路由匿名访问为 `401`。
 - 采用精确白名单发布，只复制本次审查过的页面、共享资源和明确批准的静态镜像。
+- 公开页面从 `site/out` 发布，不发布根目录的同名页面。每次构建都会改 CSS 文件名，所有引用它的 HTML 都要一起发布；新增的 `_next/static` 文件照常加入白名单，旧的不删。发布前用 `sha256sum` 比对 `site/out` 与线上文件，并逐页比对可见文字，确认只有本次改动。线上没有 `*.txt` 预取文件和 `_buildManifest.js` 等清单，沿用这一现状。线上 `assets/site-system.css` 是工具箱页面在用的旧版，发布公开页面时不要顺手覆盖。
 - 回滚备份必须放在 webroot 之外并限制权限。禁止对整个 webroot 执行 `rsync --delete`。
 - 禁止发布 `.env`、密钥、认证文件、运行时状态、SIM 数据、服务器配置或未审查的本地镜像。
 - 发布后对比目标文件哈希，并用真实浏览器检查线上页面；若关键检查失败，回滚本次精确目标集。

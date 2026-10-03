@@ -1250,6 +1250,12 @@ main,
   color: var(--fg-2);
 }
 
+.project-body > * + * { margin-top: 14px; }
+
+.project-list .project-repo p { font-size: var(--fs-body); }
+
+.project-list .project-repo .inline-link { word-break: break-all; }
+
 /* ---------- Resume ---------- */
 
 .resume-grid {

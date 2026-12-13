@@ -160,3 +160,40 @@ curl -sI https://www.chenzhihong.online/ | head
 ```
 
 发布共享 CSS/JS 时同步更新 HTML 中的查询版本，例如 `?v=20260913-trust-r1`，避免七天静态资源缓存让旧访客继续使用上一版交互。
+
+---
+
+## 6. 2026-12-13 实测补充：Next.js 静态资源永久缓存、Brotli 与 Cloudflare 边缘加速
+
+### 实测现状（2026-12-13）
+- 现网对 `/_next/static/chunks/*` 未返回 `Cache-Control`（仅有 `etag` 与 `last-modified`），导致跨页跳转和回访都要经过新加坡源站重新协商（单次 RTT 约 1.5–1.9 秒）。
+- 现网仅开启 `gzip`，未开启 `brotli`；`chenzhihong.online` DNS 已托管在 Cloudflare（`bonnie.ns.cloudflare.com` / `dan.ns.cloudflare.com`），但尚未启用 Cloudflare CDN 边缘缓存与 HTTP/3。
+
+### 推荐 Nginx 缓存规则（仅针对公开静态资源，不动 `/tools/` 等受保护路由）
+```nginx
+# 内容哈希文件名，允许浏览器与边缘节点永久缓存（回访 0ms）
+location ^~ /_next/static/ {
+    root /var/www/personal_website;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    access_log off;
+}
+
+# 图片与视频封面：长期缓存（配合 AVIF/WebP）
+location ~* \.(?:avif|webp|jpg|jpeg|png|svg|ico)$ {
+    root /var/www/personal_website;
+    add_header Cache-Control "public, max-age=2592000, stale-while-revalidate=86400" always;
+}
+
+# 公开 HTML：短缓存 + 后台重验，避免更新延迟同时显著减少阻塞
+location ~* \.html$ {
+    root /var/www/personal_website;
+    add_header Cache-Control "public, max-age=60, stale-while-revalidate=86400" always;
+}
+```
+
+### Cloudflare 边缘加速（将首字节延迟从 ~1.8s 压到 ~50–180ms）
+1. 在 Cloudflare DNS 开启公开站点代理（Orange Cloud），确保 SSL/TLS 模式为 **Full (strict)**，并开启 **HTTP/3 (with QUIC)**、**Brotli** 与 **Early Hints (103)**。
+2. 新建 Cache Rules：
+   - 放行缓存公开静态路由：`/`、`/works/*`、`/about/`、`/contact/`、`/privacy/`、`/terms/`、`/_next/static/*`、`/assets/*`、`/media/works/*`（Edge TTL 对 `/_next/static/*` 设为 1 年，对 HTML 设为 5–10 分钟并配置发版后一键 Purge）。
+   - 明确 **Bypass Cache** 受保护路由：`/tools/*`、`/monitor/*`、`/cpa/*`、`/image-playground/*`、`/s*`，保证鉴权边界与实时接口不受缓存影响。
+

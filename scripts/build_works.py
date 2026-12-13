@@ -167,6 +167,29 @@ def probe(path):
     return video["width"], video["height"], any(s.get("codec_type") == "audio" for s in streams)
 
 
+def _avif_ffmpeg():
+    for candidate in ("/opt/homebrew/bin/ffmpeg", "ffmpeg"):
+        exe = shutil.which(candidate)
+        if not exe:
+            continue
+        out = subprocess.run([exe, "-hide_banner", "-h", "muxer=avif"], capture_output=True, text=True)
+        if out.returncode == 0:
+            return exe
+    return None
+
+
+def _try_encode_avif(jpg_path):
+    avif = jpg_path.with_suffix(".avif")
+    if avif.exists() and avif.stat().st_mtime >= jpg_path.stat().st_mtime:
+        return
+    exe = _avif_ffmpeg()
+    if not exe:
+        return
+    subprocess.run([exe, "-v", "error", "-y", "-i", str(jpg_path), "-frames:v", "1",
+                    "-c:v", "libsvtav1", "-crf", "32", "-preset", "8", "-pix_fmt", "yuv420p",
+                    "-f", "avif", str(avif)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
 def build_media(work, root):
     out = root / "media" / "works" / work.slug
     out.mkdir(parents=True, exist_ok=True)
@@ -183,6 +206,7 @@ def build_media(work, root):
         cmd += ["-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
         subprocess.run(cmd + [str(video)], check=True)
     poster = out / "poster.jpg"
+    poster_sm = out / "poster-sm.jpg"
     if not poster.exists() or poster.stat().st_mtime < video.stat().st_mtime:
         if work.meta.get("封面"):
             first = ["-i", str(work.folder / work.meta["封面"])]
@@ -195,7 +219,9 @@ def build_media(work, root):
         if not poster.exists():
             raise NoteError(f"{work.folder / 'note.md'}: could not extract a cover frame; set 封面秒 or 封面")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(poster),
-                        "-vf", "scale=480:-2", "-q:v", "4", str(out / "poster-sm.jpg")], check=True)
+                        "-vf", "scale=480:-2", "-q:v", "4", str(poster_sm)], check=True)
+    _try_encode_avif(poster)
+    _try_encode_avif(poster_sm)
     work.width, work.height, _ = probe(video)
 
 
@@ -461,9 +487,15 @@ def replace_block(path, name, content):
     path.write_text(before + start + content + end + after, encoding="utf-8")
 
 
-def site_data(works, cols):
+def site_data(works, cols, root):
     """Everything the Next.js site (site/) needs, so it never re-parses note.md itself."""
     column_of = {w.slug: name for name, _, items in cols for w in items}
+
+    def sibling(url, ext):
+        if not url or not url.endswith(".jpg"):
+            return None
+        cand = url[:-4] + ext
+        return cand if (root / cand.lstrip("/")).is_file() else None
 
     def entry(w):
         item = {
@@ -472,6 +504,14 @@ def site_data(works, cols):
             "width": w.width, "height": w.height,
             "column": column_of[w.slug], "anchor": column_anchor(column_of[w.slug]),
         }
+        for key, val in (
+            ("posterAvif", sibling(w.poster, ".avif")),
+            ("posterWebp", sibling(w.poster, ".webp")),
+            ("posterSmallAvif", sibling(w.poster_small, ".avif")),
+            ("posterSmallWebp", sibling(w.poster_small, ".webp")),
+        ):
+            if val:
+                item[key] = val
         if not w.is_case:
             item.update({
                 "model": w.meta["模型"], "tags": w.tags, "video": f"/media/works/{w.slug}/video.mp4",
@@ -521,7 +561,7 @@ def build(root, check_only=False):
     replace_block(root / "sitemap.xml", "urls", sitemap_block(works))
     data = root / "site" / "src" / "data" / "works.json"
     data.parent.mkdir(parents=True, exist_ok=True)
-    data.write_text(json.dumps(site_data(works, cols), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    data.write_text(json.dumps(site_data(works, cols, root), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return works
 
 

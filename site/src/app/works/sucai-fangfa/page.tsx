@@ -1,3 +1,4 @@
+import "../../cases.css";
 import { pageMeta } from "@/lib/site";
 import { MethodTabs, ProcessSteps } from "@/components/Interactions";
 import { MobileActionBar } from "@/components/MobileActionBar";

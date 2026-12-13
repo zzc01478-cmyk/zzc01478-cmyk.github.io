@@ -1,8 +1,8 @@
+import "../../work-detail.css";
 import { notFound } from "next/navigation";
 import { FollowBand } from "@/components/FollowBand";
 import { HoverExpand } from "@/components/HoverExpand";
 import { MobileActionBar } from "@/components/MobileActionBar";
-import { MotionProvider } from "@/components/MotionProvider";
 import { NoteSections } from "@/components/NoteSections";
 import { PlayPreview } from "@/components/PlayPreview";
 import { pageMeta } from "@/lib/site";
@@ -35,7 +35,7 @@ export default async function WorkPage({ params }: Props) {
   const others = column.works.filter((w) => w.slug !== work.slug).slice(0, 4).map(cardData);
 
   return (
-    <MotionProvider>
+    <>
       <article className="section work-detail">
         <div className="wrap">
           <nav className="crumbs" aria-label="位置"><a href="/works/">作品</a><span aria-hidden="true">/</span><a href={`/works/#${work.anchor}`}>{work.column}</a></nav>
@@ -65,6 +65,6 @@ export default async function WorkPage({ params }: Props) {
         </div>
       </article>
       <MobileActionBar />
-    </MotionProvider>
+    </>
   );
 }

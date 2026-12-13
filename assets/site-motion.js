@@ -10,6 +10,23 @@
   }
 
   ready(function () {
+    document.querySelectorAll(".hero, .section").forEach(function (scope) {
+      scope.querySelectorAll("[data-reveal]").forEach(function (node, index) {
+        node.style.setProperty("--reveal-index", String(Math.min(index, 4)));
+      });
+    });
+
+    var vh = window.innerHeight || 900;
+    var revealNodes = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+    var pendingReveal = [];
+    revealNodes.forEach(function (node) {
+      if (reduceMotion || node.closest(".hero") || node.getBoundingClientRect().top < vh * 0.96) {
+        node.classList.add("is-visible");
+      } else {
+        pendingReveal.push(node);
+      }
+    });
+
     document.body.classList.add("is-loaded");
 
     document.querySelectorAll("img").forEach(function (image) {
@@ -42,26 +59,20 @@
       if (image.complete && image.naturalWidth === 0) showImageError();
     });
 
-    document.querySelectorAll(".hero, .section").forEach(function (scope) {
-      scope.querySelectorAll("[data-reveal]").forEach(function (node, index) {
-        node.style.setProperty("--reveal-index", String(Math.min(index, 4)));
-      });
-    });
-
-    if (!reduceMotion && "IntersectionObserver" in window) {
+    if (!reduceMotion && pendingReveal.length && "IntersectionObserver" in window) {
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.08, rootMargin: "0px 0px 40px 0px" });
 
-      document.querySelectorAll("[data-reveal]").forEach(function (node) {
+      pendingReveal.forEach(function (node) {
         observer.observe(node);
       });
     } else {
-      document.querySelectorAll("[data-reveal]").forEach(function (node) {
+      pendingReveal.forEach(function (node) {
         node.classList.add("is-visible");
       });
     }

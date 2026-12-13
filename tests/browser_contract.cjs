@@ -48,7 +48,7 @@ async function run() {
     await page.goto(base + "/works/");
     assert.equal(await page.locator(".privacy-notice").count(), 0, "privacy dismissal persists across public pages");
 
-    const delayedImage = "**/profile-portrait.jpg";
+    const delayedImage = "**/profile-portrait.{avif,webp,jpg}";
     // Hold the image until the page script has started (body.is-loaded): on a slow link the
     // script can arrive after a short fixed delay, and then there is no loading state to see.
     const delayImage = async route => {
@@ -68,7 +68,11 @@ async function run() {
     await page.waitForFunction(() => !document.querySelector(".image-panel").classList.contains("is-image-loading"));
     await page.unroute(delayedImage, delayImage);
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: false });
-    await page.locator(".image-panel img").evaluate(image => { image.src = "/missing-image-contract.jpg"; });
+    await page.locator(".image-panel").evaluate(panel => {
+      panel.querySelectorAll("source").forEach(source => source.remove());
+      const image = panel.querySelector("img");
+      if (image) image.src = "/missing-image-contract.jpg";
+    });
     await page.locator(".image-panel.has-image-error .image-error").waitFor();
     assert((await page.locator(".image-error").textContent()).includes("陈志鸿"));
     assert.equal(await page.locator(".image-panel").getAttribute("aria-busy"), null);
@@ -84,9 +88,11 @@ async function run() {
     await page.getByRole("link", { name: "看完整经历", exact: true }).click();
     await page.waitForFunction(() => document.activeElement.id === "experience");
     const recentJob = page.locator("#experience .timeline-item").first();
-    assert.equal(await recentJob.locator("time").textContent(), "2026.03-2026.06");
-    assert.equal(await recentJob.locator("h3").textContent(), "巨蛋传媒：摄影师（短视频运营职责）");
-    assert((await recentJob.textContent()).includes("3 秒、5 秒完播"));
+    assert.equal(await recentJob.locator("time").textContent(), "2026.11-至今");
+    assert((await recentJob.locator("h3").textContent()).includes("东风日产数据有限公司"));
+    assert.equal(await page.locator('#experience time[datetime="2026-08"]').textContent(), "2026.08-2026.11");
+    assert.equal(await page.locator('#experience time[datetime="2026-03"]').textContent(), "2026.03-2026.06");
+    assert((await page.locator("#experience").textContent()).includes("3 秒、5 秒完播"));
     assert.equal(await page.locator('#experience time[datetime="2020-09"]').textContent(), "2020.09-2024.06");
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });

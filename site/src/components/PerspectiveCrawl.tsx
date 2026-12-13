@@ -1,25 +1,65 @@
 "use client";
 
-import { m, useMotionTemplate, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Text tilted back in perspective that climbs as the page scrolls (after Skiper UI skiper28).
- * The original also swaps in Lenis smooth scrolling for the whole page; that is left out so
- * scrolling stays native. Reduced motion and print show the text flat (see components.css).
+ * Modern browsers run this 100% off-main-thread via CSS Scroll-Driven Animations (`animation-timeline: view()`).
+ * Older browsers fall back to a tiny IntersectionObserver-gated passive rAF loop with zero React re-renders.
  */
 export function PerspectiveCrawl({ children, actions }: { children: React.ReactNode; actions: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref });
-  // Starts low and near, ends far enough up that the last line is readable.
-  const y = useTransform(scrollYProgress, [0, 1], [360, -120]);
-  const transform = useMotionTemplate`rotateX(30deg) translateY(${y}px) translateZ(10px)`;
+  const textRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof CSS !== "undefined" && CSS.supports("animation-timeline", "view()")) return;
+
+    const host = ref.current;
+    const text = textRef.current;
+    if (!host || !text) return;
+
+    let visible = false;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const rect = host.getBoundingClientRect();
+      const span = Math.max(1, host.offsetHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / span));
+      const y = 360 - progress * 480;
+      text.style.transform = `rotateX(30deg) translate3d(0, ${y.toFixed(1)}px, 10px)`;
+    };
+
+    const onScroll = () => {
+      if (visible && !raf) raf = requestAnimationFrame(update);
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(update);
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(host);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <div ref={ref} className="crawl">
       <div className="crawl-stage">
         <div className="crawl-view">
-          <m.div className="crawl-text" style={{ transform }}>{children}</m.div>
+          <div ref={textRef} className="crawl-text">{children}</div>
         </div>
         <div className="crawl-actions">{actions}</div>
       </div>

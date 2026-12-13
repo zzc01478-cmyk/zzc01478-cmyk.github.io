@@ -300,7 +300,10 @@ assert_contains works/nv-guse/index.html '2 月只统计前 5 天，不与整月
 assert_contains works/nv-guse/index.html '消耗不等于销售额或 ROI' 'NV case distinguishes ad spend from business results'
 assert_contains works/nv-guse/index.html '不能据此推断留存或转化改善' 'interaction timing is not presented as retention or conversion uplift'
 assert_contains about/index.html '具体材料按授权范围提供' 'about keeps shared materials within authorization'
-assert_count 6 'class="timeline-item"' about/index.html 'about carries the full experience timeline from the resume'
+assert_count 8 'class="timeline-item"' about/index.html 'about carries the full experience timeline including recent work'
+assert_contains index.html 'id="now"[^>]*tabindex="-1"' 'home exposes the focusable recent updates section'
+assert_contains about/index.html '东风日产数据有限公司' 'about includes the latest role'
+assert_contains about/index.html '点投：千川 AI 素材编导' 'about includes the Diantou role'
 for page in index.html works/index.html works/nv-guse/index.html about/index.html; do
   assert_not_contains "$page" '保留 80%|显著改善了前段留存|助力项目实现消耗稳步爬升|主导账号精剪' "$page avoids unverified metrics and expanded ownership"
 done

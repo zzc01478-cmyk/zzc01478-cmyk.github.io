@@ -1,3 +1,4 @@
+import "../contact.css";
 import { ContactForm } from "@/components/ContactForm";
 import { pageMeta } from "@/lib/site";
 

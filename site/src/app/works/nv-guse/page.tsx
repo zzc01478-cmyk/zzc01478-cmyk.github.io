@@ -1,3 +1,4 @@
+import "../../cases.css";
 import { pageMeta } from "@/lib/site";
 import { ProofLightbox } from "@/components/Interactions";
 import { MobileActionBar } from "@/components/MobileActionBar";

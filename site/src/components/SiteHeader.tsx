@@ -15,39 +15,62 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
+  const scrolledRef = useRef(false);
+  const hiddenRef = useRef(false);
 
   // Mobile: hide the header while scrolling down, bring it back on the way up.
+  // Uses matchMedia + ref guards so scrolling causes zero layout reads and zero wasted re-renders.
   useEffect(() => {
+    const mobileMq = window.matchMedia("(max-width: 720px)");
+    let isMobile = mobileMq.matches;
     let ticking = false;
     last.current = window.scrollY;
+
+    const setScrolledIfChanged = (next: boolean) => {
+      if (scrolledRef.current !== next) {
+        scrolledRef.current = next;
+        setScrolled(next);
+      }
+    };
+    const setHiddenIfChanged = (next: boolean) => {
+      if (hiddenRef.current !== next) {
+        hiddenRef.current = next;
+        setHidden(next);
+      }
+    };
+
     const update = () => {
       const y = window.scrollY;
       const diff = y - last.current;
-      setScrolled(y > 24);
-      if (window.innerWidth <= 720) {
-        if (diff > 8 && y > 120) setHidden(true);
-        else if (diff < -8 || y <= 120) setHidden(false);
+      setScrolledIfChanged(y > 24);
+      if (isMobile) {
+        if (diff > 8 && y > 120) setHiddenIfChanged(true);
+        else if (diff < -8 || y <= 120) setHiddenIfChanged(false);
       } else {
-        setHidden(false);
+        setHiddenIfChanged(false);
       }
       last.current = y;
       ticking = false;
     };
+
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
         requestAnimationFrame(update);
       }
     };
-    const onResize = () => {
-      if (window.innerWidth > 720) setHidden(false);
+
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      isMobile = e.matches;
+      if (!isMobile) setHiddenIfChanged(false);
       last.current = window.scrollY;
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
+    mobileMq.addEventListener("change", onMediaChange);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      mobileMq.removeEventListener("change", onMediaChange);
     };
   }, []);
 

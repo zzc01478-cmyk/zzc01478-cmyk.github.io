@@ -1,0 +1,153 @@
+/* Shared video preview & zero-dependency Kami modal player (after Skiper UI skiper67). */
+
+.play-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+}
+.play-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.play-preview:focus-visible { outline: 2px solid var(--accent-active); outline-offset: 3px; }
+
+/* Opaque-translucent pill without backdrop-filter so 3D coverflow slides stay 100% GPU-composited. */
+.play-cursor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 20, 19, 0.78);
+  color: var(--screen-fg);
+  font: 500 var(--fs-body) / 1 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+.play-preview:hover .play-cursor,
+.play-preview:focus-visible .play-cursor { background: var(--accent); }
+.play-cursor svg { width: 14px; height: 16px; fill: currentColor; }
+
+.kami-player {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  color: var(--screen-fg);
+}
+.kami-player video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+
+.kami-player-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 8px 4px;
+  background: linear-gradient(to top, rgba(20, 20, 19, 0.8), transparent);
+}
+.kami-player-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--screen-fg);
+}
+.kami-player-btn:hover { background: rgba(245, 244, 237, 0.14); border-radius: var(--radius); }
+.kami-player-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.kami-player-range {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0 4px;
+  accent-color: var(--screen-fg);
+  cursor: pointer;
+}
+.kami-player-time {
+  flex: none;
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--screen-fg);
+  white-space: nowrap;
+}
+
+.video-popover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 64px 16px 24px;
+}
+.video-popover-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 19, 0.92);
+  animation: fade-in 180ms var(--ease-standard) both;
+}
+.video-popover-frame {
+  position: relative;
+  width: min(calc(100vw - 32px), calc((100dvh - 88px) * var(--r)));
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+  animation: popover-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.video-popover-bar {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--screen-fg);
+  font-size: var(--fs-small);
+}
+.video-popover-bar a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--screen-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.video-popover-bar button {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  border: 1px solid var(--screen-meta);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--screen-fg);
+}
+.video-popover-bar button:hover { background: var(--screen-fg); color: var(--screen); }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popover-reveal {
+  from { clip-path: inset(38% round 12px); opacity: 0; }
+  to { clip-path: inset(0% round 12px); opacity: 1; }
+}
+
+@media print {
+  .video-popover,
+  .play-cursor { display: none; }
+}

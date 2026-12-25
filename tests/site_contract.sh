@@ -335,6 +335,7 @@ assert_contains tools/ecommerce-video-breakdown/index.html '<main[^>]*id="main"[
 assert_contains tools/ecommerce-video-breakdown/index.html '<script src="/assets/site-motion\.js[^>]*defer></script>' 'video prototype reuses shared hash focus handling'
 
 assert_contains tools/index.html 'href="https://chenzhihong\.online/monitor/"[^>]*><span>监控</span><strong>服务器监控</strong>' 'toolbox opens the live monitor directly'
+assert_contains tools/index.html 'href="https://status\.5680077\.xyz/"[^>]*><span>CF</span><strong>Cloudflare 监控</strong><p>Coco · 美国 · 香港 · Kuku</p>' 'toolbox links to the private Cloudflare monitor and names all four servers'
 assert_not_contains tools/index.html 'href="https://chenzhihong\.online/tools/monitor/"' 'toolbox no longer routes through the monitor preview'
 assert_contains tools/monitor/index.html 'http-equiv="refresh"[^>]*url=https://chenzhihong\.online/monitor/' 'legacy monitor preview redirects to the live backend'
 assert_contains tools/monitor/index.html 'rel="canonical" href="https://chenzhihong\.online/monitor/"' 'legacy monitor preview names the live backend as canonical'
